@@ -1,10 +1,12 @@
 import express from "express";
 import { connectDB } from "./db";
 
+import authRouter from "./routes/auth";
 import shelvesRouter from "./routes/shelves";
 import itemsRouter from "./routes/items";
 
 import { notFound, errorHandler } from "./middleware/errorHandler";
+import { requireAuth } from "./middleware/requireAuth";
 
 const app = express();
 app.use(express.json());
@@ -15,8 +17,9 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/api/shelves", shelvesRouter);
-app.use("/api/items", itemsRouter);
+app.use("/api/auth", authRouter);
+app.use("/api/shelves", requireAuth, shelvesRouter);
+app.use("/api/items", requireAuth, itemsRouter);
 
 app.use(notFound);
 app.use(errorHandler);
