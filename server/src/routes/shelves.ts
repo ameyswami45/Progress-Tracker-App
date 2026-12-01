@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { Shelf } from "../models/Shelf";
 import { Item } from "../models/Item";
+import { definedOnly } from "../utils/definedOnly";
 
 const router = Router();
 
@@ -18,11 +19,7 @@ router.post("/", async (req, res) => {
 // PATCH /api/shelves/:id -> change only the fields that were sent
 router.patch("/:id", async (req, res) => {
   const { name, icon, color, thumbnail, order } = req.body ?? {};
-  const updates = Object.fromEntries(
-    Object.entries({ name, icon, color, thumbnail, order }).filter(
-      ([, value]) => value !== undefined,
-    ),
-  );
+  const updates = definedOnly({ name, icon, color, thumbnail, order });
 
   const shelf = await Shelf.findByIdAndUpdate(req.params.id, updates, {
     returnDocument: "after",
