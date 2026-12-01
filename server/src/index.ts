@@ -4,6 +4,8 @@ import { connectDB } from "./db";
 import shelvesRouter from "./routes/shelves";
 import itemsRouter from "./routes/items";
 
+import { notFound, errorHandler } from "./middleware/errorHandler";
+
 const app = express();
 app.use(express.json());
 
@@ -15,6 +17,9 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/shelves", shelvesRouter);
 app.use("/api/items", itemsRouter);
+
+app.use(notFound);
+app.use(errorHandler);
 
 async function start() {
   await connectDB();
