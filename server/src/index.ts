@@ -1,7 +1,9 @@
 import express from "express";
-import { connectDB } from "./db";
 import cors from "cors";
+import helmet from "helmet";
+
 import { config } from "./config";
+import { connectDB } from "./db";
 
 import authRouter from "./routes/auth";
 import shelvesRouter from "./routes/shelves";
@@ -12,6 +14,10 @@ import { requireAuth } from "./middleware/requireAuth";
 
 const app = express();
 
+// Render puts a proxy in front of the server; trust it so req.ip is the real visitor IP.
+app.set("trust proxy", 1);
+
+app.use(helmet());
 app.use(cors({ origin: config.clientOrigins }));
 app.use(express.json());
 
