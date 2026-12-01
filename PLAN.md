@@ -72,7 +72,7 @@ POST   /auth/login                 { password } → { token }
 GET    /shelves
 POST   /shelves
 PATCH  /shelves/:id
-DELETE /shelves/:id               (items moved or deleted — confirm in UI)
+DELETE /shelves/:id               (always deletes the shelf's items too)
 
 GET    /items?shelfId=&status=&q=
 POST   /items
@@ -93,6 +93,9 @@ POST   /items/:id/progress         { delta: +1 } or { current: 7 }  → also bum
 
 Extras in the MVP: search box, status filter, mark completed (moves to a "Completed" tab),
 dark mode.
+
+**Not in the UI for now:** deleting a shelf. The API endpoint exists, but the UI won't offer
+it yet; how to handle a shelf's items (move, delete, trash/undo) will be decided later.
 
 ## 5. Phases
 
