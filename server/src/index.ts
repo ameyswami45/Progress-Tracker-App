@@ -1,5 +1,7 @@
 import express from "express";
 import { connectDB } from "./db";
+import cors from "cors";
+import { config } from "./config";
 
 import authRouter from "./routes/auth";
 import shelvesRouter from "./routes/shelves";
@@ -9,9 +11,9 @@ import { notFound, errorHandler } from "./middleware/errorHandler";
 import { requireAuth } from "./middleware/requireAuth";
 
 const app = express();
-app.use(express.json());
 
-const PORT = 4000;
+app.use(cors({ origin: config.clientOrigins }));
+app.use(express.json());
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
@@ -26,8 +28,8 @@ app.use(errorHandler);
 
 async function start() {
   await connectDB();
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+  app.listen(config.port, () => {
+    console.log(`Server running on http://localhost:${config.port}`);
   });
 }
 

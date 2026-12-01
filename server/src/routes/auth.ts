@@ -1,6 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { config } from "../config";
 
 const router = Router();
 
@@ -12,19 +13,15 @@ router.post("/login", async (req, res) => {
     return;
   }
 
-  const passwordHash = process.env.APP_PASSWORD_HASH;
-  const jwtSecret = process.env.JWT_SECRET;
-  if (!passwordHash || !jwtSecret) {
-    throw new Error("APP_PASSWORD_HASH or JWT_SECRET is not set in .env");
-  }
-
-  const isMatch = await bcrypt.compare(password, passwordHash);
+  const isMatch = await bcrypt.compare(password, config.appPasswordHash);
   if (!isMatch) {
     res.status(401).json({ error: "Wrong password" });
     return;
   }
 
-  const token = jwt.sign({ sub: "owner" }, jwtSecret, { expiresIn: "30d" });
+  const token = jwt.sign({ sub: "owner" }, config.jwtSecret, {
+    expiresIn: "30d",
+  });
   res.json({ token });
 });
 
