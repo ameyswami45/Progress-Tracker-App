@@ -9,8 +9,8 @@ router.get("/", async (req, res) => {
 });
 
 router.post("/", async (req, res) => {
-  const { name, icon, color } = req.body ?? {};
-  const shelf = await Shelf.create({ name, icon, color });
+  const { name, icon, color, thumbnail } = req.body ?? {};
+  const shelf = await Shelf.create({ name, icon, color, thumbnail });
   res.status(201).json(shelf);
 });
 

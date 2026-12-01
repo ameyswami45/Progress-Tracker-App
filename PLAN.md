@@ -37,6 +37,7 @@ the API can move to Vercel serverless functions with no data changes.)
 | name      | string   | "Educational", "Series", "Books"…       |
 | icon      | string   | emoji, e.g. 📚                           |
 | color     | string   | accent colour for the shelf             |
+| thumbnail | string?  | image URL; empty → frontend default     |
 | order     | number   | manual sort                             |
 
 ### Item (an entry on a shelf)
