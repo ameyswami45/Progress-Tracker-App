@@ -1,16 +1,39 @@
 import { Router } from "express";
 import { isValidObjectId } from "mongoose";
-import { Item } from "../models/Item";
+import { Item, ITEM_STATUSES } from "../models/Item";
+import { escapeRegex } from "../utils/escapeRegex";
 import { Shelf } from "../models/Shelf";
 import { definedOnly } from "../utils/definedOnly";
 
 const router = Router();
 
-// GET /api/items            -> all items
-// GET /api/items?shelfId=.. -> items on one shelf
+// GET /api/items                       -> all items
+// GET /api/items?shelfId=..             -> items on one shelf
+// GET /api/items?status=in_progress     -> items with that status
+// GET /api/items?q=react                -> titles containing "react" (any case)
+// Filters can be combined: ?shelfId=..&status=..&q=..
 router.get("/", async (req, res) => {
-  const { shelfId } = req.query;
-  const filter = typeof shelfId === "string" ? { shelfId } : {};
+  const { shelfId, status, q } = req.query;
+  const filter: Record<string, unknown> = {};
+
+  if (typeof shelfId === "string") {
+    filter.shelfId = shelfId;
+  }
+
+  if (typeof status === "string") {
+    if (!(ITEM_STATUSES as readonly string[]).includes(status)) {
+      res
+        .status(400)
+        .json({ error: `status must be one of: ${ITEM_STATUSES.join(", ")}` });
+      return;
+    }
+    filter.status = status;
+  }
+
+  if (typeof q === "string" && q.trim() !== "") {
+    filter.title = { $regex: escapeRegex(q.trim()), $options: "i" };
+  }
+
   const items = await Item.find(filter).sort({
     pinned: -1,
     lastActivityAt: -1,
