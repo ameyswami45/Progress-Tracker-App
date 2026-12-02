@@ -31,18 +31,19 @@ the API can move to Vercel serverless functions with no data changes.)
 
 ## 2. Data model
 
-### Collection (a "folder")
+### Shelf (groups items, e.g. "Educational", "Series")
 | Field     | Type     | Notes                                   |
 |-----------|----------|-----------------------------------------|
 | name      | string   | "Educational", "Series", "Books"…       |
 | icon      | string   | emoji, e.g. 📚                           |
-| color     | string   | accent colour for the folder            |
+| color     | string   | accent colour for the shelf             |
+| thumbnail | string?  | image URL; empty → frontend default     |
 | order     | number   | manual sort                             |
 
-### Item (an entry inside a folder)
+### Item (an entry on a shelf)
 | Field          | Type     | Notes                                                        |
 |----------------|----------|--------------------------------------------------------------|
-| collectionId   | ObjectId | parent folder                                                |
+| shelfId        | ObjectId | parent shelf                                                 |
 | title          | string   | "React course — Academind"                                   |
 | kind           | enum     | video, playlist, course, series, movie, book, task, other    |
 | url            | string   | opened in a new tab when the card is clicked                 |
@@ -68,12 +69,12 @@ the API can move to Vercel serverless functions with no data changes.)
 ```
 POST   /auth/login                 { password } → { token }
 
-GET    /collections
-POST   /collections
-PATCH  /collections/:id
-DELETE /collections/:id            (items moved or deleted — confirm in UI)
+GET    /shelves
+POST   /shelves
+PATCH  /shelves/:id
+DELETE /shelves/:id               (always deletes the shelf's items too)
 
-GET    /items?collectionId=&status=&q=
+GET    /items?shelfId=&status=&q=
 POST   /items
 PATCH  /items/:id
 DELETE /items/:id
@@ -82,9 +83,9 @@ POST   /items/:id/progress         { delta: +1 } or { current: 7 }  → also bum
 
 ## 4. Screens
 
-1. **Home / Continue** — all in-progress items across folders, most recently touched first,
+1. **Home / Continue** — all in-progress items across shelves, most recently touched first,
    pinned on top. This is the "glance" view.
-2. **Folder view** — sidebar of folders; grid of item cards for the selected one.
+2. **Shelf view** — sidebar of shelves; grid of item cards for the selected one.
 3. **Item card** — title, kind icon, progress bar, "2 / 10 videos", position text,
    **+1** button, click anywhere else → opens the link.
 4. **Add / edit item** — modal form.
@@ -93,6 +94,9 @@ POST   /items/:id/progress         { delta: +1 } or { current: 7 }  → also bum
 Extras in the MVP: search box, status filter, mark completed (moves to a "Completed" tab),
 dark mode.
 
+**Not in the UI for now:** deleting a shelf. The API endpoint exists, but the UI won't offer
+it yet; how to handle a shelf's items (move, delete, trash/undo) will be decided later.
+
 ## 5. Phases
 
 ### Phase 1 — MVP website
@@ -100,9 +104,9 @@ dark mode.
 - [ ] Atlas cluster, DB user, connection string in `server/.env`
 - [ ] Mongoose models + CRUD routes + progress endpoint
 - [ ] Password login + JWT middleware
-- [ ] UI: Home, folders, cards, add/edit modal, +1, open link
+- [ ] UI: Home, shelves, cards, add/edit modal, +1, open link
 - [ ] Deploy: server → Render, client → Vercel, set env vars & CORS
-- [ ] Seed default folders: Educational, Series, Movies, Books, Tasks
+- [ ] Seed default shelves: Educational, Series, Movies, Books, Tasks
 
 ### Phase 2 — "On my home screen"
 - [ ] Make it a **PWA** (manifest + service worker). In Chrome/Edge: ⋮ → *Install app*.
